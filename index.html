@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MML Arquitectura | Planos, Renders 3D y Proyectos</title>
+  <meta name="description" content="Servicios de arquitectura y construcción en Zona Sur, Buenos Aires. Digitalización de planos en AutoCAD, renders 3D fotorrealistas, anteproyectos y planos municipales." />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --bg-soft: #161920;
+      --card: #1b1f28;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f6;
+      --muted: #a1a7b3;
+      --accent: #d4a373;
+      --accent-hover: #e2b487;
+      --radius: 14px;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(100% - 2rem, var(--max)); margin: 0 auto; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 17, 21, 0.85);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+    }
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 1.05rem;
+    }
+    .brand span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.35rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #141210;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-full { width: 100%; }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding-top: 2.5rem; }
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(212, 163, 115, 0.14);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.12;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 1.75rem;
+      max-width: 56ch;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+
+    /* Placeholders estilo plano técnico */
+    .blueprint-box {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius);
+      border: 1px dashed rgba(212, 163, 115, 0.45);
+      background-color: #141821;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 26px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      overflow: hidden;
+    }
+    .blueprint-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .blueprint-box.has-img img { display: block; }
+    .blueprint-box.has-img .ph-text { display: none; }
+    .ph-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .ph-title { font-weight: 600; font-size: 0.98rem; margin-bottom: 0.25rem; }
+    .ph-sub { font-size: 0.82rem; color: var(--muted); }
+
+    /* Secciones */
+    section { padding: 4rem 0; border-top: 1px solid var(--line); }
+    .section-head {
+      margin-bottom: 2.25rem;
+      max-width: 640px;
+    }
+    .section-head h2 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); margin-bottom: 0.5rem; }
+    .section-head p { color: var(--muted); }
+
+    /* Tarjetas de Servicios */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+    .card.featured { border-color: rgba(212, 163, 115, 0.55); }
+    .card-kicker {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+    .card h3 { font-size: 1.28rem; margin-bottom: 0.5rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; margin-bottom: 1rem; }
+    .list { list-style: none; display: grid; gap: 0.45rem; font-size: 0.9rem; color: #d1d5db; }
+    .list li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+
+    /* Galería con probador de imágenes */
+    .gallery-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .upload-label {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* Proceso */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(212, 163, 115, 0.15);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Sobre mí */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 2.25rem;
+      align-items: center;
+    }
+    @media (max-width: 820px) { .about-grid { grid-template-columns: 1fr; } }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .stat strong { display: block; font-size: 1.35rem; color: var(--accent); }
+    .stat span { font-size: 0.85rem; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      padding: 3rem 0 2rem;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .cta-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .cta-box h2 { color: var(--text); margin-bottom: 0.6rem; }
+    .cta-box p { max-width: 52ch; margin: 0 auto 1.5rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de navegación -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">MML <span>ARQUITECTURA</span></a>
+      <nav class="nav-links">
+        <a href="#servicios">Servicios</a>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#proceso">Cómo trabajo</a>
+        <a href="#sobre-mi">Sobre mí</a>
+      </nav>
+      <!-- Cambiá 54911XXXXXXXX por tu número real de WhatsApp -->
+      <a class="btn btn-primary" href="https://wa.me/54911XXXXXXXX?text=Hola%20Mat%C3%ADas%2C%20quiero%20cotizar%20un%20proyecto%20con%20MML%20Arquitectura." target="_blank" rel="noopener">
+        Cotizar por WhatsApp
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <div class="container hero">
+      <div>
+        <span class="badge">Maestro Mayor de Obras · Est. Arq. 4.° Año</span>
+        <h1>Transformo tus ideas en planos listos para obra y renders que venden</h1>
+        <p>
+          Ayudo a particulares, inmobiliarias y estudios a digitalizar planos, visualizar reformas antes de construir y regularizar proyectos con criterio técnico real.
+        </p>
+        <div class="hero-actions">
+          <a href="#servicios" class="btn btn-primary">Ver servicios</a>
+          <a href="https://wa.me/54911XXXXXXXX?text=Hola%20Mat%C3%ADas%2C%20te%20escribo%20desde%20tu%20web%20para%20hacer%20una%20consulta." class="btn btn-outline" target="_blank" rel="noopener">Hacer una consulta</a>
+        </div>
+      </div>
+
+      <!-- PARA AGREGAR TU FOTO PRINCIPAL: cambiá class="blueprint-box" por class="blueprint-box has-img" y poné tu archivo en src="hero.jpg" -->
+      <div class="blueprint-box" id="hero-slot">
+        <img src="" alt="Render principal MML Arquitectura" />
+        <div class="ph-text">
+          <div class="ph-tag">Espacio reservado · Portada</div>
+          <div class="ph-title">Tu mejor render exterior o interior</div>
+          <div class="ph-sub">Subí una imagen a GitHub y reemplazá el src para mostrarla acá.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Servicios -->
+    <section id="servicios">
+      <div class="container">
+        <div class="section-head">
+          <h2>Servicios listos para contratar</h2>
+          <p>Elegí el paquete que necesitás y escribime directo por WhatsApp con el detalle prearmado para pasarte presupuesto según los m².</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div>
+              <div class="card-kicker">AutoCAD 2D</div>
+              <h3>Digitalización y Planos</h3>
+              <p>Ideal para inmobiliarias, alquileres o pasar planos viejos/bocetos en papel a formato profesional.</p>
+              <ul class="list">
+                <li>Redibujo preciso en AutoCAD</li>
+                <li>Planos comerciales con medidas y mobiliario</li>
+                <li>Entrega en PDF y archivo DWG editable</li>
+                <li>Revisión incluida antes de entrega</li>
+              </ul>
+            </div>
+            <a class="btn btn-outline btn-full" href="https://wa.me/54911XXXXXXXX?text=Hola%20Mat%C3%ADas%2C%20me%20interesa%20el%20servicio%20de%20Digitalizaci%C3%B3n%20y%20Planos%202D%20en%20AutoCAD." target="_blank" rel="noopener">
+              Pedir presupuesto 2D
+            </a>
+          </article>
+
+          <article class="card featured">
+            <div>
+              <div class="card-kicker">Más pedido · SketchUp + D5</div>
+              <h3>Renders y Visualización 3D</h3>
+              <p>Mostrá cómo va a quedar tu casa, local o reforma antes de comprar un solo ladrillo.</p>
+              <ul class="list">
+                <li>Modelado 3D detallado</li>
+                <li>Vistas exteriores e interiores realistas</li>
+                <li>Asesoramiento en materiales e iluminación</li>
+                <li>Rondas de ajustes incluidas</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary btn-full" href="https://wa.me/54911XXXXXXXX?text=Hola%20Mat%C3%ADas%2C%20me%20interesa%20cotizar%20Renders%20y%20Visualizaci%C3%B3n%203D." target="_blank" rel="noopener">
+              Cotizar renders 3D
+            </a>
+          </article>
+
+          <article class="card">
+            <div>
+              <div class="card-kicker">Proyecto y Obra</div>
+              <h3>Anteproyectos y Municipales</h3>
+              <p>Para ampliaciones, viviendas nuevas o regularizaciones con seguimiento técnico en Zona Sur.</p>
+              <ul class="list">
+                <li>Relevamiento y asesoramiento técnico</li>
+                <li>Anteproyecto funcional y estético</li>
+                <li>Documentación y planos municipales</li>
+                <li>Criterio constructivo de Maestro Mayor de Obras</li>
+              </ul>
+            </div>
+            <a class="btn btn-outline btn-full" href="https://wa.me/54911XXXXXXXX?text=Hola%20Mat%C3%ADas%2C%20quiero%20consultar%20por%20un%20Anteproyecto%20o%20Plano%20Municipal." target="_blank" rel="noopener">
+              Consultar proyecto
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proyectos / Galería con probador de imágenes -->
+    <section id="proyectos">
+      <div class="container">
+        <div class="section-head">
+          <h2>Galería de proyectos</h2>
+          <p>Próximamente se van a cargar los renders, planos y registros de obra. Mientras tanto, podés probar cómo quedarían tus fotos desde acá.</p>
+        </div>
+
+        <div class="gallery-tools">
+          <span>Vista previa rápida (no sube archivos a internet, solo te muestra cómo queda en pantalla):</span>
+          <label class="upload-label">
+            Cargar imágenes de prueba
+            <input type="file" id="preview-input" accept="image/*" multiple hidden />
+          </label>
+        </div>
+
+        <div class="grid-3">
+          <!-- PARA FIJAR IMÁGENES EN GITHUB: agregá la clase has-img y poné src="proyecto1.jpg" -->
+          <div class="blueprint-box preview-slot">
+            <img src="" alt="Proyecto 1" />
+            <div class="ph-text">
+              <div class="ph-tag">Proyecto 01</div>
+              <div class="ph-title">Render Exterior / Fachada</div>
+              <div class="ph-sub">Espacio listo para foto</div>
+            </div>
+          </div>
+
+          <div class="blueprint-box preview-slot">
+            <img src="" alt="Proyecto 2" />
+            <div class="ph-text">
+              <div class="ph-tag">Proyecto 02</div>
+              <div class="ph-title">Digitalización en AutoCAD</div>
+              <div class="ph-sub">Espacio listo para plano 2D</div>
+            </div>
+          </div>
+
+          <div class="blueprint-box preview-slot">
+            <img src="" alt="Proyecto 3" />
+            <div class="ph-text">
+              <div class="ph-tag">Proyecto 03</div>
+              <div class="ph-title">Reforma o Interior 3D</div>
+              <div class="ph-sub">Espacio listo para foto</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cómo trabajo -->
+    <section id="proceso">
+      <div class="container">
+        <div class="section-head">
+          <h2>¿Cómo trabajamos?</h2>
+          <p>Tres pasos simples para que tengas tu proyecto en tiempo y forma.</p>
+        </div>
+
+        <div class="steps">
+          <div class="card">
+            <div>
+              <div class="step-num">1</div>
+              <h3>Me contás tu idea</h3>
+              <p>Me mandás por WhatsApp fotos, un boceto, las medidas aproximadas o el plano viejo que quieras mejorar.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div>
+              <div class="step-num">2</div>
+              <h3>Alcance y seña</h3>
+              <p>Te paso un presupuesto cerrado con plazo de entrega. Se reserva fecha con seña del 50% por transferencia o Mercado Pago.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div>
+              <div class="step-num">3</div>
+              <h3>Entrega y ajustes</h3>
+              <p>Revisamos el avance, hacemos los ajustes acordados y te entrego los archivos finales listos para imprimir o construir.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre mí -->
+    <section id="sobre-mi">
+      <div class="container about-grid">
+        <div class="blueprint-box preview-slot">
+          <img src="" alt="Matías - MML Arquitectura" />
+          <div class="ph-text">
+            <div class="ph-tag">Tu perfil</div>
+            <div class="ph-title">Foto tuya o en obra</div>
+            <div class="ph-sub">Genera mucha confianza con clientes nuevos</div>
+          </div>
+        </div>
+
+        <div>
+          <span class="badge">Sobre MML Arquitectura</span>
+          <h2>Criterio técnico de obra +
